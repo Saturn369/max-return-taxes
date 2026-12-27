@@ -186,7 +186,7 @@ PAGES["business-tax-returns"] = dict(
         ("Can you prepare my state return if my business isn't in Connecticut?", "Yes. We prepare your federal return along with the state returns for every state where your business is required to file."),
         ("My bookkeeping is behind. Can you still help?", "Yes. Send what you have — bank statements, receipts, any reports from your accounting software — and we'll tell you what's missing and how to get your records in shape to file."),
         ("Should my LLC elect to be taxed as an S-Corp?", "It depends on your profit, what a reasonable salary for your role would be, and your state. For some owners it lowers self-employment tax; for others the added payroll costs outweigh the savings. We can run the numbers for your situation."),
-        ("Do I have to meet with you in person?", "No. Most clients work with us entirely remotely — documents are exchanged securely online and we talk by phone or video."),
+        ("Do I have to meet with you in person?", "No. Many clients work with us remotely, and in-person meetings are available around Hartford County by appointment."),
     ])
 
 PAGES["late-tax-returns"] = dict(
@@ -327,7 +327,7 @@ PAGES["connecticut-tax-preparer"] = dict(
         ("Do you only work with Connecticut clients?", "No. We're based in Hartford County, but we work with clients in all 50 states and prepare returns for whichever states you need to file in."),
         ("I moved into or out of Connecticut this year. What do I file?", "Part-year residents generally file Form CT-1040NR/PY, which splits your income between the time you lived in Connecticut and the time you didn't. You may also need a return in the other state."),
         ("Should my business elect Connecticut's pass-through entity tax?", "Connecticut's pass-through entity tax is elective. For some S-Corp and partnership owners, paying state tax at the business level produces federal tax savings; for others it doesn't. We can look at the numbers for your business."),
-        ("Can we meet in person?", "Most of our clients work with us remotely — by phone, video and secure document upload — which is often the fastest way to get your return done."),
+        ("Can we meet in person?", "Yes. We meet clients in person around Hartford County by appointment. We also work by phone, video and secure document upload, wherever you are."),
         ("What does it cost?", "It depends on the type of return and how many years are involved. Reach out for a free consultation and we'll give you a quote."),
     ])
 
@@ -373,7 +373,7 @@ PAGES["about"] = dict(
                 dict(t="Late &amp; Unfiled Returns", b="One missed year or several. We prepare the missing returns and explain your options for any balance. " + svc_link("late-tax-returns", "Late filings →")),
                 dict(t="Amended Returns", b="We review returns you've already filed, correct mistakes and claim refunds you missed. " + svc_link("amended-tax-returns", "Amendments →")),
             ])),
-        section("Service Area", "Based in Hartford County, Working Nationwide", "Most clients work with us by phone, video and secure document upload. Locally, we serve towns including:",
+        section("Service Area", "Based in Hartford County, Working Nationwide", "Most clients work with us by phone, video and secure document upload. In-person meetings are available by appointment. Locally, we serve towns including:",
             '<ul class="town-list">' + "".join(f"<li>{t}</li>" for t in TOWNS) + "</ul>", alt=True),
     ],
     faqs=[])
@@ -382,7 +382,7 @@ FAQ_GROUPS = [
     ("Working With Us", "Getting Started", [
         ("What does Max Return Taxes do?", "Max Return Taxes prepares federal and state tax returns. Our main work is business returns, past-due returns and amended returns, and we prepare individual returns too. We're based in Hartford County, Connecticut, and serve clients in all 50 states."),
         ("Who will prepare my return?", 'Joseph E. Smith is our lead practitioner: a Connecticut-registered income tax preparer with an IRS Preparer Tax Identification Number (PTIN) and a specialty in business taxation. <a class="inline-link" href="../about/">More about Joseph →</a>'),
-        ("Do I have to come to an office?", "No. Most clients work with us remotely, by phone, video and secure document upload."),
+        ("Do I have to come to an office?", "No. We can meet in person around Hartford County by appointment, or handle everything by phone, video and secure document upload."),
         ("How much does it cost?", "Individual returns start at $175, self-employed returns with a Schedule C at $275, partnership returns at $595, and S-Corp and C-Corp returns at $650. Amended individual returns start at $200. Those prices include the federal return and one state return. The consultation is free, and we'll give you a quote for your situation."),
         ("How long does it take?", "Most returns are completed in 48 to 72 hours. Several years of back taxes or incomplete records can take longer. If you have a deadline coming up, tell us when you contact us."),
         ("How do I send my documents safely?", "Please don't send Social Security numbers, tax documents or bank details through the website form. Once we're working together, we'll give you a secure way to share them."),
