@@ -71,7 +71,7 @@ def footer(pre):
         </div>
         <div>
           <div class="f-col-ttl">Company</div>
-          <ul class="f-links"><li><a href="{pre}#why">About Us</a></li><li><a href="{pre}#process">How It Works</a></li><li><a href="{pre}blog/">Blog</a></li><li><a href="{pre}#contact">Contact</a></li></ul>
+          <ul class="f-links"><li><a href="{pre}about/">About Us</a></li><li><a href="{pre}#process">How It Works</a></li><li><a href="{pre}faq/">FAQ &amp; Pricing</a></li><li><a href="{pre}blog/">Blog</a></li><li><a href="{pre}#contact">Contact</a></li></ul>
         </div>
         <div>
           <div class="f-col-ttl">Contact</div>

@@ -50,17 +50,21 @@ def related(slug):
 def page(slug, p):
     url = f"{SITE}/{slug}/"
     ld = {"@context": "https://schema.org", "@graph": [
-        {"@type": "Service", "@id": url + "#service", "name": p["service_name"], "serviceType": p["service_name"],
+        p.get("main_ld") or
+        {"@type": "Service", "@id": url + "#service", "name": p.get("service_name"), "serviceType": p.get("service_name"),
          "description": p["desc"], "url": url, "areaServed": {"@type": "Country", "name": "United States"},
          "provider": {"@id": f"{SITE}/#business"}},
         {"@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": f"{SITE}/"},
             {"@type": "ListItem", "position": 2, "name": strip(p["crumb"]), "item": url}]},
-        {"@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in p["faqs"]]},
     ]}
+    if p["faqs"]:
+        ld["@graph"].append({"@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": strip(a)}} for q, a in p["faqs"]]})
     title = html.escape(p["title"], quote=True); desc = html.escape(p["desc"], quote=True)
     body = "\n  ".join(p["sections"])
+    faq = section("Questions", "Frequently Asked Questions", "", faq_html(p["faqs"]), id_="faq") if p["faqs"] else ""
+    noindex = '\n  <meta name="robots" content="noindex">' if 'class="todo"' in body else ""
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -69,7 +73,7 @@ def page(slug, p):
   <title>{title}</title>
   <meta name="description" content="{desc}">
   <link rel="icon" href="{FAVICON}">
-  <link rel="canonical" href="{url}">
+  <link rel="canonical" href="{url}">{noindex}
   <meta property="og:type" content="website">
   <meta property="og:url" content="{url}">
   <meta property="og:title" content="{title}">
@@ -107,8 +111,8 @@ def page(slug, p):
 
   <main>
   {body}
-  {section("Questions", "Frequently Asked Questions", "", faq_html(p["faqs"]), id_="faq")}
-  {related(slug)}
+  {faq}
+  {related(slug) if p.get('related', True) else ''}
   {contact_section("../", strip(p["crumb"]) + " page", p["cta_title"], p["cta_sub"], DEFAULT_SERVICE.get(slug, ""))}
   </main>
 
@@ -326,6 +330,113 @@ PAGES["connecticut-tax-preparer"] = dict(
         ("Can we meet in person?", "Most of our clients work with us remotely — by phone, video and secure document upload — which is often the fastest way to get your return done."),
         ("What does it cost?", "It depends on the type of return and how many years are involved. Reach out for a free consultation and we'll give you a quote."),
     ])
+
+# ---------------------------------------------------------------- ABOUT + FAQ
+def todo(s):
+    """Highlighted blank the owner still has to fill in. Pages containing one are marked noindex."""
+    return f'<mark class="todo" style="background:#C9A84C;color:#080808;padding:2px 6px;border-radius:4px">[{s}]</mark>'
+
+def svc_link(slug, text):
+    return f'<a class="inline-link" href="../{slug}/">{text}</a>'
+
+PAGES["about"] = dict(
+    title="About Joseph E. Smith & Max Return Taxes | Hartford County, CT",
+    desc="Max Return Taxes is a Hartford County, Connecticut tax preparation business led by Joseph E. Smith. Business returns, late filings and amended returns for clients in all 50 states.",
+    crumb="About", related=False, eyebrow="Hartford County, Connecticut",
+    h1='The Person <span class="text-gold">Behind Your Return.</span>',
+    sub="Max Return Taxes is a tax preparation business based in Hartford County, Connecticut, and led by Joseph E. Smith. We prepare business returns, past-due returns and amended returns for clients in all 50 states.",
+    cta_btn="Get a Free Consultation",
+    cta_title="Talk to Us About Your Return",
+    cta_sub="Tell us what you need filed and for which years. We'll reply within 24 hours with next steps.",
+    main_ld={"@type": "AboutPage", "@id": f"{SITE}/about/#webpage", "url": f"{SITE}/about/", "name": "About Max Return Taxes",
+             "about": {"@id": f"{SITE}/#business"},
+             "mainEntity": {"@type": "Person", "@id": f"{SITE}/about/#joseph-smith", "name": "Joseph E. Smith", "image": f"{SITE}/assets/joseph-smith.jpg", "jobTitle": "Lead Tax Practitioner",
+                            "worksFor": {"@id": f"{SITE}/#business"},
+                            "knowsAbout": ["Business tax returns", "S corporation tax returns", "Partnership tax returns", "Late and unfiled tax returns", "Amended tax returns", "Connecticut state taxes"]}},
+    sections=[
+        section("Who We Are", "Meet Joseph E. Smith", "",
+            '<div style="display:flex;flex-wrap:wrap;gap:48px;align-items:center"><img src="../assets/joseph-smith.jpg" width="720" height="720" alt="Joseph E. Smith, lead tax practitioner at Max Return Taxes" style="width:320px;max-width:100%;height:auto;border-radius:16px;border:1px solid var(--border-hover)">'
+            '<div class="prose" style="flex:1 1 320px"><p><strong>Joseph E. Smith</strong> is the lead practitioner at Max Return Taxes. Joseph focuses on business taxation: S-Corps, C-Corps, partnerships, LLCs and sole proprietors, including businesses that file in more than one state.</p>'
+            "<p>\"Taxes make a lot of good people nervous, especially business owners who are busy running a company, or who have fallen a year or two behind. Max Return Taxes is here for them.</p>"
+            "<p>I go through every return line by line, look for each deduction and credit you legally qualify for, and explain it all in plain English before anything is filed. If you're behind, you won't get a lecture. If your situation needs something I don't offer, I'll tell you.</p>"
+            "<p>You should always know who is preparing your return. That's why my name, my face and my permit number are on this page.\"</p><p><strong>— Joseph E. Smith</strong></p>"
+            '</div></div>'),
+        section("Credentials", "Registered to Prepare Your Return", "Tax preparers hold different credentials, and you should know which ones yours has. Here are ours:",
+            cards([
+                dict(cls="bc-gold", t="Connecticut", b="Registered with the Connecticut Department of Revenue Services as an income tax preparer, under Income Tax Preparers and Facilitators Permit No. RSPF.04898."),
+                dict(t="Federal", b="Holds a Preparer Tax Identification Number (PTIN), which the IRS requires of anyone paid to prepare federal tax returns."),
+                dict(t="What we don't do", b="We are not a CPA firm, and we don't represent clients before the IRS in audits or appeals. If you need that, look for a CPA, an enrolled agent or a tax attorney."),
+            ]), alt=True),
+        section("What We Do", "The Work We Focus On", "",
+            cards([
+                dict(t="Business Tax Returns", b="Forms 1120-S, 1065, 1120 and Schedule C, with the state returns that go with them. " + svc_link("business-tax-returns", "Business returns →")),
+                dict(t="Late &amp; Unfiled Returns", b="One missed year or several. We prepare the missing returns and explain your options for any balance. " + svc_link("late-tax-returns", "Late filings →")),
+                dict(t="Amended Returns", b="We review returns you've already filed, correct mistakes and claim refunds you missed. " + svc_link("amended-tax-returns", "Amendments →")),
+            ])),
+        section("Service Area", "Based in Hartford County, Working Nationwide", "Most clients work with us by phone, video and secure document upload. Locally, we serve towns including:",
+            '<ul class="town-list">' + "".join(f"<li>{t}</li>" for t in TOWNS) + "</ul>", alt=True),
+    ],
+    faqs=[])
+
+FAQ_GROUPS = [
+    ("Working With Us", "Getting Started", [
+        ("What does Max Return Taxes do?", "Max Return Taxes prepares federal and state tax returns. Our main work is business returns, past-due returns and amended returns, and we prepare individual returns too. We're based in Hartford County, Connecticut, and serve clients in all 50 states."),
+        ("Who will prepare my return?", 'Joseph E. Smith is our lead practitioner: a Connecticut-registered income tax preparer with an IRS Preparer Tax Identification Number (PTIN) and a specialty in business taxation. <a class="inline-link" href="../about/">More about Joseph →</a>'),
+        ("Do I have to come to an office?", "No. Most clients work with us remotely, by phone, video and secure document upload."),
+        ("How much does it cost?", "Individual returns start at $175, self-employed returns with a Schedule C at $275, partnership returns at $595, and S-Corp and C-Corp returns at $650. Amended individual returns start at $200. Those prices include the federal return and one state return. The consultation is free, and we'll give you a quote for your situation."),
+        ("How long does it take?", "Most returns are completed in 48 to 72 hours. Several years of back taxes or incomplete records can take longer. If you have a deadline coming up, tell us when you contact us."),
+        ("How do I send my documents safely?", "Please don't send Social Security numbers, tax documents or bank details through the website form. Once we're working together, we'll give you a secure way to share them."),
+    ]),
+    ("Business Returns", "Business Owners", [
+        ("Which business tax returns do you prepare?", "S-Corps (Form 1120-S), partnerships and multi-member LLCs (Form 1065), C-Corps (Form 1120), and sole proprietors and single-member LLCs (Schedule C). We also prepare the state returns that go with them. " + svc_link("business-tax-returns", "Business returns →")),
+        ("When are 2026 business tax returns due?", 'For calendar-year businesses, S-Corp and partnership returns are due March 15, 2027. C-Corp returns and Schedule C are due April 15, 2027. An extension gives you more time to file, but not more time to pay. <a class="inline-link" href="../blog/2027-business-tax-deadlines/">See all 2027 deadlines →</a>'),
+        ("My business made no money. Do I still have to file?", "Often, yes. An S-Corp or C-Corp generally has to file every year, even with no income. A partnership generally has to file unless it had no income and no deductible expenses. Late S-Corp and partnership returns can be penalized even when no tax is owed."),
+        ("Can you help if my bookkeeping is behind?", "Yes. Send what you have, such as bank statements, receipts and accounting reports. We'll tell you what's missing and how to get your records ready to file."),
+    ]),
+    ("Late Filings", "Behind on Your Taxes", [
+        ("Can you file several years of late business returns in Hartford County?", "Yes. We prepare past-due federal and Connecticut returns for businesses and individuals, whether you've missed one year or several. We start by finding out which years are open and what records you have. " + svc_link("late-tax-returns", "Late filings →")),
+        ("How many years do I need to go back?", "The IRS generally expects the last six years of returns to be filed for you to be in good standing. Your situation may be different, so we look at it before recommending where to start."),
+        ("Should I file if I can't pay what I owe?", "Yes. The penalty for not filing is usually much larger than the penalty for not paying. The IRS offers payment plans for balances you can't pay right away."),
+        ("What if I lost my W-2s or 1099s?", "We can usually still file. With your authorization, we can get IRS wage and income transcripts showing what was reported for each year."),
+    ]),
+    ("Amended Returns", "Fixing a Past Return", [
+        ("How long do I have to amend a return and get a refund?", "Generally three years from when you filed the original return, or two years from when you paid the tax, whichever is later. " + svc_link("amended-tax-returns", "Amendments →")),
+        ("Can you fix a return another preparer filed?", "Yes. We review the whole return, correct what's wrong and check whether the same mistake affects other years."),
+    ]),
+    ("Straight Answers", "What We Can and Can't Do", [
+        ("Are you a CPA or enrolled agent?", "No. Joseph E. Smith is an income tax preparer with a Connecticut permit and an IRS PTIN. You don't need to be a CPA or enrolled agent to prepare tax returns, but some services, such as audit representation, call for one."),
+        ("Can you represent me in an IRS audit?", "No. If you need someone to represent you before the IRS, look for a CPA, an enrolled agent or a tax attorney."),
+        ("Do you guarantee a bigger refund?", "No, and be careful with anyone who does. Your refund depends on your income, payments, deductions and credits. We look for every deduction and credit you legally qualify for."),
+    ]),
+]
+
+PRICES = [
+    ["Individual (Form 1040)", "$175"],
+    ["Self-employed or single-member LLC (Form 1040 with Schedule C)", "$275"],
+    ["Partnership or multi-member LLC (Form 1065)", "$595"],
+    ["S Corporation (Form 1120-S)", "$650"],
+    ["C Corporation (Form 1120)", "$650"],
+    ["Amended individual return (Form 1040-X)", "$200"],
+    ["Late or unfiled returns", "Same starting price as the return type, for each year"],
+]
+PRICE_SECTION = section("Pricing", "Starting Prices", "Each price includes the federal return and one state return.",
+    table(["Return", "Starts at"], PRICES, "Your price depends on how complex the return is and the state of your records. More states, more owners or bookkeeping cleanup can add to it. The consultation is free, and we'll give you a quote for your situation."), alt=True, id_="pricing")
+
+PAGES["faq"] = dict(
+    title="Tax Preparation FAQ — Business, Late & Amended Returns | Max Return Taxes",
+    desc="Plain answers about hiring a tax preparer in Hartford County, CT: business returns, unfiled years, amended returns, deadlines, cost, and working with us from any state.",
+    crumb="FAQ", eyebrow="Plain Answers",
+    h1='Your Tax Questions, <span class="text-gold">Answered.</span>',
+    sub="What we do, what it costs, how late filings and amendments work, and what we can't help with. Don't see your question? Call or send us a message.",
+    cta_btn="Ask Us a Question",
+    cta_title="Still Have a Question?",
+    cta_sub="Send it over and we'll reply within 24 hours. Please leave out Social Security numbers and other sensitive details.",
+    main_ld={"@type": "FAQPage", "@id": f"{SITE}/faq/#webpage", "url": f"{SITE}/faq/", "name": "Tax Preparation FAQ", "about": {"@id": f"{SITE}/#business"},
+             "mainEntity": [{"@type": "Question", "name": strip(q), "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"\s*[^.]*→$", "", strip(a))}}
+                            for _, _, qs in FAQ_GROUPS for q, a in qs]},
+    sections=(lambda s: s[:1] + [PRICE_SECTION] + s[1:])(
+        [section(eye, title, "", faq_html(qs), alt=bool(n and n % 2 == 0)) for n, (eye, title, qs) in enumerate(FAQ_GROUPS)]),
+    faqs=[])
 
 # ---------------------------------------------------------------- WRITE
 for slug, p in PAGES.items():
